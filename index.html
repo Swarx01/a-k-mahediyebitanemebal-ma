@@ -3,439 +3,1139 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gece Yürüyüşü - İnteraktif</title>
+    <title>Gece Yürüyüşü — İnteraktif Çift Animasyonu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-color: #0b0f19;
-            --river-color: #1a2332;
-            --moon-color: #fff9e6;
-            --street-light: #ffc83d;
-            --girl-hair: #e6a85c;
-            --boy-hair: #3b2314;
-            --hat-color: #1e1e1e;
-            --jacket-color: #1b1b1b;
-        }
-
         body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0e17;
+            color: #f1f5f9;
             margin: 0;
             padding: 0;
-            background-color: var(--bg-color);
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            overflow-x: hidden;
         }
 
-        #canvas-container {
-            position: relative;
+        /* Özel Range Slider Tasarımı */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
             width: 100%;
-            max-width: 800px;
-            height: 380px;
-            background: linear-gradient(to bottom, #050811 0%, #151e30 60%, var(--river-color) 100%);
-            overflow: hidden;
-            border-bottom: 2px solid #000;
+            height: 6px;
+            border-radius: 9999px;
+            background: #1e293b;
+            outline: none;
+            cursor: pointer;
         }
 
-        .moon {
-            position: absolute;
-            top: 20px;
-            right: 15%;
-            width: 70px;
-            height: 70px;
-            background: var(--moon-color);
-            border-radius: 50%;
-            box-shadow: 0 0 40px #fff1cc;
-        }
-
-        .street-lamp {
-            position: absolute;
-            top: 0;
-            left: 25%;
-            width: 10px;
-            height: 250px;
-            background: #2a2a2a;
-        }
-
-        .street-lamp::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -35px;
-            width: 80px;
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
             height: 20px;
-            background-color: var(--street-light);
-            border-radius: 5px;
-            box-shadow: 0 10px 40px var(--street-light);
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 3px solid #0f172a;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
 
-        .scene-elements {
-            position: absolute;
-            bottom: 0;
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fbbf24;
+            border: 3px solid #0f172a;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .slider-pink::-webkit-slider-thumb {
+            background: #f472b6;
+            box-shadow: 0 0 10px rgba(244, 114, 182, 0.6);
+        }
+        .slider-pink::-webkit-slider-thumb:hover {
+            box-shadow: 0 0 14px rgba(244, 114, 182, 0.9);
+        }
+        .slider-pink::-moz-range-thumb {
+            background: #f472b6;
+            box-shadow: 0 0 10px rgba(244, 114, 182, 0.6);
+        }
+
+        .slider-sky::-webkit-slider-thumb {
+            background: #38bdf8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+        }
+        .slider-sky::-webkit-slider-thumb:hover {
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+        }
+        .slider-sky::-moz-range-thumb {
+            background: #38bdf8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+        }
+
+        /* Buton parlama efekti */
+        .btn-glow-kiss:hover {
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.45);
+        }
+        .btn-glow-vape:hover {
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+        }
+
+        canvas {
+            display: block;
             width: 100%;
             height: 100%;
         }
-
-        /* Karakterler */
-        .character-container {
-            position: absolute;
-            bottom: 20px;
-            left: 35%;
-            display: flex;
-            align-items: flex-end;
-            gap: 15px;
-            transition: transform 0.3s ease;
-        }
-
-        /* Kız */
-        .character.girl {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        .hair-girl {
-            width: 45px;
-            height: 60px;
-            background-color: var(--girl-hair);
-            border-radius: 40px 40px 10px 10px;
-        }
-
-        .scarf {
-            width: 40px;
-            height: 15px;
-            background-color: #ffffff;
-            border-radius: 5px;
-            margin-top: -5px;
-            z-index: 2;
-        }
-
-        .coat {
-            width: 38px;
-            height: 45px;
-            background-color: #1a1a1a;
-            border-radius: 5px 5px 0 0;
-        }
-
-        .pants-girl {
-            width: 34px;
-            height: 50px;
-            background-color: #141414;
-            border-radius: 0 0 5px 5px;
-        }
-
-        .shoes-girl {
-            display: flex;
-            gap: 4px;
-            margin-top: -2px;
-        }
-
-        .shoe {
-            width: 16px;
-            height: 10px;
-            background-color: #ffffff;
-            border-radius: 5px 5px 2px 2px;
-        }
-
-        /* Erkek */
-        .character.boy {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        .hat {
-            width: 48px;
-            height: 20px;
-            background-color: var(--hat-color);
-            border-radius: 10px 10px 0 0;
-            border-bottom: 3px solid #000;
-            z-index: 3;
-        }
-
-        .hair-boy {
-            width: 44px;
-            height: 35px;
-            background-color: var(--boy-hair);
-            border-radius: 5px;
-            margin-top: -2px;
-            z-index: 2;
-        }
-
-        .jacket {
-            width: 44px;
-            height: 50px;
-            background-color: var(--jacket-color);
-            border-radius: 5px;
-            border: 1px solid #333;
-        }
-
-        .pants-boy {
-            width: 38px;
-            height: 55px;
-            background-color: #1c1c1c;
-        }
-
-        .shoes-boy {
-            display: flex;
-            gap: 4px;
-            margin-top: -2px;
-        }
-
-        .shoe-boy {
-            width: 18px;
-            height: 12px;
-            background-color: #0d0d0d;
-            border-radius: 4px 4px 2px 2px;
-            border-bottom: 2px solid #555;
-        }
-
-        /* Efektler */
-        .vape-cloud {
-            position: absolute;
-            right: -30px;
-            top: 40px;
-            width: 20px;
-            height: 20px;
-            background: rgba(255, 255, 255, 0.4);
-            border-radius: 50%;
-            filter: blur(5px);
-            opacity: 0;
-            transition: all 1s ease-out;
-        }
-
-        .vape-active .vape-cloud {
-            transform: translate(40px, -20px) scale(3);
-            opacity: 0.6;
-        }
-
-        .heart {
-            position: absolute;
-            top: 30px;
-            left: 30px;
-            font-size: 20px;
-            color: #ff3366;
-            opacity: 0;
-            transition: all 0.5s ease-out;
-        }
-
-        .kiss-active .heart {
-            transform: translateY(-30px);
-            opacity: 1;
-        }
-
-        /* Kontrol Paneli */
-        .controls {
-            padding: 20px;
-            width: 90%;
-            max-width: 600px;
-            background: rgba(20, 28, 42, 0.8);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            margin-top: -20px;
-            z-index: 10;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-
-        .metrics {
-            display: flex;
-            justify-content: space-around;
-            margin-bottom: 20px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #b3c2d6;
-        }
-
-        .slider-group {
-            margin-bottom: 15px;
-        }
-
-        .slider-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-size: 0.95rem;
-        }
-
-        input[type="range"] {
-            width: 100%;
-            accent-color: #6366f1;
-        }
-
-        .buttons {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 25px;
-        }
-
-        button {
-            padding: 12px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        }
-
-        button.kiss {
-            background-color: #ec4899;
-            color: white;
-        }
-
-        button.kiss:hover {
-            background-color: #db2777;
-        }
-
-        button.vape {
-            background-color: #3b82f6;
-            color: white;
-        }
-
-        button.vape:hover {
-            background-color: #2563eb;
-        }
-
-        button:active {
-            transform: scale(0.95);
-        }
-
-        @keyframes walk {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
-        }
-
-        .character {
-            animation: walk 0.8s infinite ease-in-out;
-        }
     </style>
 </head>
-<body>
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-6 bg-[#090c14]">
 
-    <div id="canvas-container">
-        <div class="moon"></div>
-        <div class="street-lamp"></div>
+    <!-- Ana Uygulama Kartı -->
+    <main class="w-full max-w-2xl bg-[#111625] border border-slate-800/80 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-sm">
         
-        <div class="scene-elements">
-            <div class="character-container" id="char-container">
-                <!-- Kız Karakter -->
-                <div class="character girl" id="girl">
-                    <div class="hair-girl"></div>
-                    <div class="scarf"></div>
-                    <div class="coat"></div>
-                    <div class="pants-girl"></div>
-                    <div class="shoes-girl">
-                        <div class="shoe"></div>
-                        <div class="shoe"></div>
-                    </div>
-                </div>
-
-                <!-- Erkek Karakter -->
-                <div class="character boy" id="boy">
-                    <div class="hat"></div>
-                    <div class="hair-boy"></div>
-                    <div class="jacket"></div>
-                    <div class="pants-boy">
-                        <div class="vape-cloud"></div>
-                    </div>
-                    <div class="shoes-boy">
-                        <div class="shoe-boy"></div>
-                        <div class="shoe-boy"></div>
-                    </div>
-                    <div class="heart" id="heart">♥</div>
-                </div>
+        <!-- Üst Başlık (Minimal) -->
+        <header class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-800/60">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+                <h1 class="text-sm sm:text-base font-semibold tracking-tight text-slate-100">Gece Yürüyüşü</h1>
             </div>
-        </div>
-    </div>
+            <span id="statusBadge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800/90 text-amber-300 border border-amber-500/20">
+                Yürünüyor...
+            </span>
+        </header>
 
-    <div class="controls">
-        <div class="metrics">
-            <div>Kızın Boyu: <span id="girl-height-val">1.65</span>m</div>
-            <div>Erkeğin Boyu: <span id="boy-height-val">1.83</span>m</div>
-            <div>Fark: <span id="diff-val">18</span>cm</div>
-        </div>
+        <!-- 1. 2D Animasyon Alanı (Canvas) -->
+        <section class="relative w-full h-[270px] sm:h-[320px] bg-[#0a0f1e] overflow-hidden border-b border-slate-800/80">
+            <canvas id="sceneCanvas"></canvas>
+        </section>
 
-        <div class="slider-group">
-            <label>Kızın Boyu (m)</label>
-            <input type="range" id="girl-height" min="1.45" max="1.85" step="0.01" value="1.65">
-        </div>
+        <!-- İçerik Konteyneri -->
+        <div class="p-4 sm:p-6 space-y-5">
 
-        <div class="slider-group">
-            <label>Erkeğin Boyu (m)</label>
-            <input type="range" id="boy-height" min="1.55" max="2.00" step="0.01" value="1.83">
-        </div>
+            <!-- 2. Boy ve Fark Bilgi Kartları -->
+            <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                <!-- Kızın Boyu -->
+                <div class="bg-[#0d1220] border border-pink-500/20 rounded-2xl p-3 sm:p-4 text-center shadow-inner">
+                    <p class="text-[11px] sm:text-xs font-medium text-pink-300/80 mb-1">Onun Boyu (Kız)</p>
+                    <p id="statGirlHeight" class="text-lg sm:text-2xl font-bold text-slate-100 tracking-tight">1.65 m</p>
+                </div>
 
-        <div class="slider-group">
-            <label>Koşu Hızı (x)</label>
-            <input type="range" id="speed" min="0.5" max="3.0" step="0.1" value="1.0">
-        </div>
+                <!-- Erkeğin Boyu -->
+                <div class="bg-[#0d1220] border border-sky-500/20 rounded-2xl p-3 sm:p-4 text-center shadow-inner">
+                    <p class="text-[11px] sm:text-xs font-medium text-sky-300/80 mb-1">Onun Boyu (Erkek)</p>
+                    <p id="statBoyHeight" class="text-lg sm:text-2xl font-bold text-slate-100 tracking-tight">1.83 m</p>
+                </div>
 
-        <div class="buttons">
-            <button class="kiss" onclick="triggerKiss()">Öpmek</button>
-            <button class="vape" onclick="triggerVape()">Vape</button>
+                <!-- Fark -->
+                <div class="bg-[#0d1220] border border-amber-500/30 rounded-2xl p-3 sm:p-4 text-center shadow-inner">
+                    <p class="text-[11px] sm:text-xs font-medium text-amber-300/90 mb-1">Fark</p>
+                    <p id="statDiff" class="text-lg sm:text-2xl font-bold text-amber-400 tracking-tight">18 cm</p>
+                </div>
+            </section>
+
+            <!-- 3. Kaydırıcılar (Sliders) -->
+            <section class="bg-[#0d1220] border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-4">
+                <!-- Kızın Boyu Slider -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <label for="girlHeightSlider" class="font-medium text-slate-300 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-pink-400"></span>
+                            Onun Boyu (Kız)
+                        </label>
+                        <span id="girlSliderVal" class="font-semibold text-pink-300 tabular-nums">1.65 m</span>
+                    </div>
+                    <input type="range" id="girlHeightSlider" class="slider-pink" min="140" max="200" step="1" value="165">
+                </div>
+
+                <!-- Erkeğin Boyu Slider -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <label for="boyHeightSlider" class="font-medium text-slate-300 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                            Onun Boyu (Erkek)
+                        </label>
+                        <span id="boySliderVal" class="font-semibold text-sky-300 tabular-nums">1.83 m</span>
+                    </div>
+                    <input type="range" id="boyHeightSlider" class="slider-sky" min="150" max="220" step="1" value="183">
+                </div>
+
+                <!-- Koşu / Yürüme Hızı Slider -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <label for="speedSlider" class="font-medium text-slate-300 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            Koşu Hızı
+                        </label>
+                        <span id="speedSliderVal" class="font-semibold text-amber-300 tabular-nums">1,0 x</span>
+                    </div>
+                    <input type="range" id="speedSlider" min="0.2" max="3.0" step="0.1" value="1.0">
+                </div>
+            </section>
+
+            <!-- 4. Etkileşim Butonları -->
+            <section class="grid grid-cols-2 gap-3 sm:gap-4 pt-1">
+                <!-- Öpmek Butonu -->
+                <button id="kissBtn" type="button" class="btn-glow-kiss relative overflow-hidden group flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 active:scale-[0.98] text-white font-semibold text-sm sm:text-base transition-all duration-200 border border-rose-400/30 shadow-lg cursor-pointer">
+                    <svg class="w-5 h-5 fill-current transition-transform group-hover:scale-110" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span>Öpmek</span>
+                </button>
+
+                <!-- Vape Butonu -->
+                <button id="vapeBtn" type="button" class="btn-glow-vape relative overflow-hidden group flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 active:scale-[0.98] text-slate-100 font-semibold text-sm sm:text-base transition-all duration-200 border border-slate-500/40 shadow-lg cursor-pointer">
+                    <svg class="w-5 h-5 text-sky-300 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+                        <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+                        <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+                    </svg>
+                    <span>Vape</span>
+                </button>
+            </section>
         </div>
-    </div>
+    </main>
 
     <script>
-        const girlHeightInput = document.getElementById('girl-height');
-        const boyHeightInput = document.getElementById('boy-height');
-        const speedInput = document.getElementById('speed');
+        (function () {
+            // --- DOM Elemanları ---
+            const canvas = document.getElementById('sceneCanvas');
+            const ctx = canvas.getContext('2d');
 
-        const girlHeightVal = document.getElementById('girl-height-val');
-        const boyHeightVal = document.getElementById('boy-height-val');
-        const diffVal = document.getElementById('diff-val');
+            const girlHeightSlider = document.getElementById('girlHeightSlider');
+            const boyHeightSlider = document.getElementById('boyHeightSlider');
+            const speedSlider = document.getElementById('speedSlider');
 
-        const girlEl = document.getElementById('girl');
-        const boyEl = document.getElementById('boy');
-        const charContainer = document.getElementById('char-container');
+            const statGirlHeight = document.getElementById('statGirlHeight');
+            const statBoyHeight = document.getElementById('statBoyHeight');
+            const statDiff = document.getElementById('statDiff');
 
-        function update() {
-            const girlH = parseFloat(girlHeightInput.value);
-            const boyH = parseFloat(boyHeightInput.value);
-            const speed = speedInput.value;
+            const girlSliderVal = document.getElementById('girlSliderVal');
+            const boySliderVal = document.getElementById('boySliderVal');
+            const speedSliderVal = document.getElementById('speedSliderVal');
 
-            girlHeightVal.textContent = girlH.toFixed(2);
-            boyHeightVal.textContent = boyH.toFixed(2);
-            
-            const diff = Math.round((boyH - girlH) * 100);
-            diffVal.textContent = diff;
+            const kissBtn = document.getElementById('kissBtn');
+            const vapeBtn = document.getElementById('vapeBtn');
+            const statusBadge = document.getElementById('statusBadge');
 
-            // Karakter ölçeklerini güncelle (Boyu temsil etmesi için)
-            // Oranları göze hoş görünecek şekilde kısıtlıyoruz
-            const girlScale = 0.8 + (girlH - 1.45) * 0.5;
-            const boyScale = 0.8 + (boyH - 1.55) * 0.5;
+            // --- Uygulama Durumu (State) ---
+            const state = {
+                girlHeight: 165, // cm
+                boyHeight: 183,  // cm
+                speed: 1.0,      // x
+                scrollX: 0,      // Sahne kaydırma
+                walkPhase: 0,    // Yürüyüş döngüsü
+                time: 0,         // Genel zaman
+                action: 'walk',  // 'walk' | 'kiss' | 'vape'
+                actionTimer: 0,  // Aktif animasyon süresi
+                actionDuration: 0
+            };
 
-            girlEl.style.transform = `scale(${girlScale})`;
-            boyEl.style.transform = `scale(${boyScale})`;
+            // Parçacık dizileri
+            const hearts = [];
+            const smokeParticles = [];
+            const stars = [];
+            const clouds = [];
 
-            // Yürüme animasyon hızı
-            document.querySelectorAll('.character').forEach(el => {
-                el.style.animationDuration = `${0.8 / speed}s`;
+            // --- Yıldız ve Bulut Oluşturma ---
+            for (let i = 0; i < 65; i++) {
+                stars.push({
+                    x: Math.random(),
+                    y: Math.random() * 0.52,
+                    r: Math.random() * 1.6 + 0.5,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 1.5 + 0.8
+                });
+            }
+
+            for (let i = 0; i < 5; i++) {
+                clouds.push({
+                    x: Math.random() * 1.3 - 0.15,
+                    y: 0.08 + Math.random() * 0.2,
+                    w: 70 + Math.random() * 90,
+                    h: 18 + Math.random() * 16,
+                    speed: 0.004 + Math.random() * 0.005,
+                    alpha: 0.08 + Math.random() * 0.08
+                });
+            }
+
+            // --- Canvas Boyutlandırma (HiDPI destekli) ---
+            let width = 640;
+            let height = 300;
+
+            function resizeCanvas() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // --- Arayüz Güncelleme ---
+            function updateUI() {
+                const gM = (state.girlHeight / 100).toFixed(2);
+                const bM = (state.boyHeight / 100).toFixed(2);
+                const diff = Math.abs(state.boyHeight - state.girlHeight);
+
+                statGirlHeight.textContent = `${gM} m`;
+                statBoyHeight.textContent = `${bM} m`;
+                statDiff.textContent = `${diff} cm`;
+
+                girlSliderVal.textContent = `${gM} m`;
+                boySliderVal.textContent = `${bM} m`;
+                speedSliderVal.textContent = `${state.speed.toFixed(1).replace('.', ',')} x`;
+            }
+
+            girlHeightSlider.addEventListener('input', (e) => {
+                state.girlHeight = parseInt(e.target.value, 10);
+                updateUI();
             });
-        }
 
-        girlHeightInput.addEventListener('input', update);
-        boyHeightInput.addEventListener('input', update);
-        speedInput.addEventListener('input', update);
+            boyHeightSlider.addEventListener('input', (e) => {
+                state.boyHeight = parseInt(e.target.value, 10);
+                updateUI();
+            });
 
-        function triggerKiss() {
-            charContainer.classList.add('kiss-active');
-            setTimeout(() => {
-                charContainer.classList.remove('kiss-active');
-            }, 600);
-        }
+            speedSlider.addEventListener('input', (e) => {
+                state.speed = parseFloat(e.target.value);
+                updateUI();
+            });
 
-        function triggerVape() {
-            boyEl.classList.add('vape-active');
-            setTimeout(() => {
-                boyEl.classList.remove('vape-active');
-            }, 1000);
-        }
+            // --- Aksiyon Tetikleyicileri ---
+            kissBtn.addEventListener('click', () => {
+                state.action = 'kiss';
+                state.actionTimer = 0;
+                state.actionDuration = 2.8; // saniye
+                statusBadge.textContent = 'Öpüşüyorlar ♥';
+                statusBadge.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+            });
+
+            vapeBtn.addEventListener('click', () => {
+                state.action = 'vape';
+                state.actionTimer = 0;
+                state.actionDuration = 3.2; // saniye
+                statusBadge.textContent = 'Duman keyfi...';
+                statusBadge.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30';
+            });
+
+            function spawnHeart(x, y) {
+                hearts.push({
+                    x: x + (Math.random() - 0.5) * 20,
+                    y: y + (Math.random() - 0.5) * 8,
+                    vx: (Math.random() - 0.5) * 22,
+                    vy: -32 - Math.random() * 28,
+                    size: 6 + Math.random() * 6,
+                    alpha: 1,
+                    life: 0,
+                    maxLife: 1.5 + Math.random() * 0.9,
+                    color: Math.random() > 0.4 ? '#fb7185' : '#f43f5e'
+                });
+            }
+
+            function spawnSmoke(x, y) {
+                smokeParticles.push({
+                    x: x,
+                    y: y,
+                    vx: -28 - Math.random() * 26 - state.speed * 10,
+                    vy: -12 - Math.random() * 14,
+                    r: 4 + Math.random() * 5,
+                    alpha: 0.55 + Math.random() * 0.25,
+                    life: 0,
+                    maxLife: 1.6 + Math.random() * 1.1
+                });
+            }
+
+            // --- Yardımcı Çizim Fonksiyonları ---
+            function drawHeart(x, y, size, color, alpha) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, alpha);
+                ctx.fillStyle = color;
+                ctx.translate(x, y);
+                ctx.beginPath();
+                const topCurveHeight = size * 0.3;
+                ctx.moveTo(0, topCurveHeight);
+                ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+                ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.3, 0, size);
+                ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.3, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+                ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // --- Sahne Çizimi (Gökyüzü, Ay, Nehir, Lambalar, Yol) ---
+            function drawBackground(pathY, riverTopY) {
+                // Gece gökyüzü gradyanı
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, riverTopY);
+                skyGrad.addColorStop(0, '#070b17');
+                skyGrad.addColorStop(0.55, '#0f172a');
+                skyGrad.addColorStop(1, '#1e293b');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, width, riverTopY);
+
+                // Yıldızlar
+                stars.forEach(s => {
+                    const twinkle = 0.45 + 0.55 * Math.sin(state.time * s.speed + s.phase);
+                    ctx.fillStyle = `rgba(255, 250, 225, ${twinkle * 0.85})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Dolunay
+                const moonX = width * 0.78;
+                const moonY = height * 0.22;
+                const moonR = Math.min(width, height) * 0.085;
+
+                // Ay halesi
+                const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.6, moonX, moonY, moonR * 3.8);
+                halo.addColorStop(0, 'rgba(254, 243, 199, 0.35)');
+                halo.addColorStop(0.4, 'rgba(253, 224, 71, 0.09)');
+                halo.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR * 3.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Ay gövdesi
+                ctx.fillStyle = '#fef3c7';
+                ctx.beginPath();
+                ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Hafif ay kraterleri
+                ctx.fillStyle = 'rgba(217, 179, 98, 0.22)';
+                ctx.beginPath();
+                ctx.arc(moonX - moonR * 0.28, moonY - moonR * 0.15, moonR * 0.22, 0, Math.PI * 2);
+                ctx.arc(moonX + moonR * 0.25, moonY + moonR * 0.2, moonR * 0.16, 0, Math.PI * 2);
+                ctx.arc(moonX + moonR * 0.08, moonY - moonR * 0.35, moonR * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Yumuşak bulutlar
+                clouds.forEach(c => {
+                    const cx = ((c.x * width - state.time * c.speed * 180) % (width + c.w * 2) + (width + c.w * 2)) % (width + c.w * 2) - c.w;
+                    ctx.fillStyle = `rgba(148, 163, 184, ${c.alpha})`;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, c.y * height, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+                    ctx.ellipse(cx - c.w * 0.28, c.y * height + 4, c.w * 0.32, c.h * 0.38, 0, 0, Math.PI * 2);
+                    ctx.ellipse(cx + c.w * 0.26, c.y * height + 3, c.w * 0.34, c.h * 0.4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Uzak şehir silueti ve tepeler (Parallax)
+                ctx.fillStyle = '#0f1628';
+                ctx.beginPath();
+                ctx.moveTo(0, riverTopY);
+                const hillOffset = -(state.scrollX * 0.12) % 240;
+                for (let x = -240; x <= width + 240; x += 60) {
+                    const hx = x + hillOffset;
+                    const peak = Math.sin((x + 120) * 0.015) * 18 + 26;
+                    ctx.lineTo(hx, riverTopY - peak);
+                }
+                ctx.lineTo(width, riverTopY);
+                ctx.closePath();
+                ctx.fill();
+
+                // Nehir (Su yüzeyi gradyanı)
+                const riverGrad = ctx.createLinearGradient(0, riverTopY, 0, pathY);
+                riverGrad.addColorStop(0, '#0c182c');
+                riverGrad.addColorStop(0.5, '#11223d');
+                riverGrad.addColorStop(1, '#091324');
+                ctx.fillStyle = riverGrad;
+                ctx.fillRect(0, riverTopY, width, pathY - riverTopY);
+
+                // Ayın nehirdeki yansıması
+                ctx.save();
+                for (let i = 0; i < 10; i++) {
+                    const ry = riverTopY + 6 + i * ((pathY - riverTopY - 12) / 10);
+                    const waveW = moonR * (1.2 - i * 0.06) + Math.sin(state.time * 2.2 + i * 1.1) * 8;
+                    const waveX = moonX + Math.sin(state.time * 1.6 + i * 0.9) * 5;
+                    ctx.fillStyle = `rgba(254, 243, 199, ${0.28 - i * 0.022})`;
+                    ctx.beginPath();
+                    ctx.ellipse(waveX, ry, Math.max(4, waveW), 2.2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // Nehir kıyı çizgisi / Korkuluk
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(0, pathY - 3, width, 5);
+
+                // Yürüyüş Yolu (Kaldırım)
+                const pathGrad = ctx.createLinearGradient(0, pathY, 0, height);
+                pathGrad.addColorStop(0, '#1e2433');
+                pathGrad.addColorStop(1, '#0f131d');
+                ctx.fillStyle = pathGrad;
+                ctx.fillRect(0, pathY, width, height - pathY);
+
+                // Yol taş çizgileri (Parallax hareketi)
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+                ctx.lineWidth = 1.5;
+                const tileSpacing = 48;
+                const tileOffset = -(state.scrollX % tileSpacing);
+                for (let x = tileOffset; x < width; x += tileSpacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, pathY);
+                    ctx.lineTo(x - 12, height);
+                    ctx.stroke();
+                }
+
+                // Sarı Sokak Lambaları (Parallax)
+                const lampSpacing = 220;
+                const lampOffset = -(state.scrollX % lampSpacing);
+                for (let x = lampOffset - lampSpacing; x < width + lampSpacing; x += lampSpacing) {
+                    const lampX = x;
+                    const lampTopY = pathY - 128;
+
+                    // Direk
+                    ctx.fillStyle = '#1f2937';
+                    ctx.fillRect(lampX - 2.5, lampTopY, 5, 130);
+
+                    // Üst kol
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(lampX, lampTopY + 4);
+                    ctx.quadraticCurveTo(lampX + 10, lampTopY - 6, lampX + 20, lampTopY + 2);
+                    ctx.stroke();
+
+                    // Lamba başlığı
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(lampX + 20, lampTopY + 5, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Sıcak sarı ışık halesi
+                    const lampGlow = ctx.createRadialGradient(lampX + 20, lampTopY + 5, 2, lampX + 20, lampTopY + 5, 75);
+                    lampGlow.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+                    lampGlow.addColorStop(0.35, 'rgba(251, 191, 36, 0.14)');
+                    lampGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = lampGlow;
+                    ctx.beginPath();
+                    ctx.arc(lampX + 20, lampTopY + 5, 75, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Yere düşen ışık konisi
+                    const coneGrad = ctx.createLinearGradient(lampX + 20, lampTopY + 5, lampX + 20, pathY + 12);
+                    coneGrad.addColorStop(0, 'rgba(253, 224, 71, 0.18)');
+                    coneGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                    ctx.fillStyle = coneGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(lampX + 15, lampTopY + 5);
+                    ctx.lineTo(lampX + 25, lampTopY + 5);
+                    ctx.lineTo(lampX + 75, pathY + 12);
+                    ctx.lineTo(lampX - 35, pathY + 12);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            // --- Kız Karakter (Balköpüğü saç, beyaz bot, siyah kot, siyah mont, beyaz atkı) ---
+            function drawGirl(x, groundY, scale, walkSin, isKissing, heightDiff) {
+                ctx.save();
+
+                // Öpüşme sırasında eğilme veya parmak ucuna yükselme
+                let tilt = 0;
+                let tipToeOffset = 0;
+                if (isKissing) {
+                    const p = Math.sin(Math.min(1, state.actionTimer / state.actionDuration) * Math.PI);
+                    tilt = 0.22 * p; // Erkeğe doğru öne eğil
+                    if (heightDiff > 10) {
+                        tipToeOffset = Math.min(10, (heightDiff - 10) * 0.22) * p;
+                    } else if (heightDiff < -10) {
+                        tilt = 0.34 * p; // Kız daha uzunsa biraz daha eğil
+                    }
+                }
+
+                const bounce = isKissing ? 0 : Math.abs(Math.cos(state.walkPhase)) * 3.5;
+                const feetY = groundY - tipToeOffset;
+
+                ctx.translate(x, feetY - bounce);
+                ctx.rotate(tilt);
+
+                // Orantılı boyutlar (cm -> px ölçeği)
+                const totalH = scale * 138;
+                const headR = 13.5;
+                const legLen = totalH * 0.44;
+                const torsoLen = totalH * 0.33;
+                const hipY = -legLen;
+                const shoulderY = hipY - torsoLen;
+                const headY = shoulderY - headR - 3;
+
+                // Gölge
+                ctx.save();
+                ctx.rotate(-tilt);
+                ctx.fillStyle = 'rgba(0,0,0,0.35)';
+                ctx.beginPath();
+                ctx.ellipse(0, bounce + tipToeOffset + 2, 18, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Bacaklar (Siyah kot + Beyaz bot)
+                const legSwing = isKissing ? 0 : walkSin * 0.38;
+                ctx.lineCap = 'round';
+
+                // Arka bacak
+                ctx.save();
+                ctx.translate(0, hipY);
+                ctx.rotate(-legSwing);
+                // Siyah kot
+                ctx.strokeStyle = '#0f1219';
+                ctx.lineWidth = 7.5;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, legLen - 8);
+                ctx.stroke();
+                // Beyaz bot
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.roundRect(-4.5, legLen - 11, 9, 10, 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(3.5, legLen - 1, 7, 3.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#94a3b8'; // Bot tabanı
+                ctx.fillRect(-3.5, legLen + 1.2, 12.5, 2);
+                ctx.restore();
+
+                // Ön bacak
+                ctx.save();
+                ctx.translate(0, hipY);
+                ctx.rotate(legSwing);
+                // Siyah kot
+                ctx.strokeStyle = '#181c26';
+                ctx.lineWidth = 7.5;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, legLen - 8);
+                ctx.stroke();
+                // Beyaz bot
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.roundRect(-4.5, legLen - 11, 9, 10, 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(3.5, legLen - 1, 7, 3.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#cbd5e1'; // Bot tabanı
+                ctx.fillRect(-3.5, legLen + 1.2, 12.5, 2);
+                ctx.restore();
+
+                // Balköpüğü Uzun Saç (Arka kısım)
+                ctx.fillStyle = '#b9823c';
+                ctx.beginPath();
+                ctx.moveTo(-headR + 1, headY - 2);
+                ctx.quadraticCurveTo(-headR - 11, headY + 26, -headR - 4, headY + 44 + Math.sin(state.walkPhase) * 2.5);
+                ctx.lineTo(headR - 3, headY + 35);
+                ctx.lineTo(headR - 1, headY - 2);
+                ctx.closePath();
+                ctx.fill();
+
+                // Gövde (Siyah kışlık mont)
+                ctx.fillStyle = '#111827';
+                ctx.beginPath();
+                ctx.moveTo(-10.5, shoulderY);
+                ctx.lineTo(10.5, shoulderY);
+                ctx.lineTo(14.5, hipY + 9);
+                ctx.lineTo(-14.5, hipY + 9);
+                ctx.closePath();
+                ctx.fill();
+
+                // Mont şişme dikişleri & hafif ışık yansıması
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = 1.2;
+                for (let s = 1; s <= 3; s++) {
+                    const sy = shoulderY + (torsoLen + 8) * (s / 4);
+                    ctx.beginPath();
+                    ctx.moveTo(-11 - s * 0.6, sy);
+                    ctx.lineTo(11 + s * 0.6, sy);
+                    ctx.stroke();
+                }
+
+                // Mont fermuar detayı
+                ctx.strokeStyle = '#374151';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(2, shoulderY + 2);
+                ctx.lineTo(2.5, hipY + 8);
+                ctx.stroke();
+
+                // Boyun
+                ctx.fillStyle = '#f7d3ba';
+                ctx.fillRect(-3.5, shoulderY - 5, 7, 7);
+
+                // Beyaz Atkı (Arka sarkan uç - yürürken hafif dalgalanır)
+                const scarfSway = isKissing ? 1.5 : Math.sin(state.walkPhase * 0.8) * 3.5;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.moveTo(-5, shoulderY - 1);
+                ctx.quadraticCurveTo(-13 + scarfSway * 0.5, shoulderY + 12, -16 + scarfSway, shoulderY + 24);
+                ctx.lineTo(-10 + scarfSway, shoulderY + 25.5);
+                ctx.quadraticCurveTo(-8 + scarfSway * 0.4, shoulderY + 12, 1, shoulderY + 2);
+                ctx.closePath();
+                ctx.fill();
+
+                // Beyaz Atkı (Boyuna sarılı kısım)
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.roundRect(-9.5, shoulderY - 4.5, 19, 8.5, 4.5);
+                ctx.fill();
+                // Atkı kıvrım gölgesi
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-6, shoulderY);
+                ctx.lineTo(6, shoulderY + 1);
+                ctx.stroke();
+
+                // Baş (Yüz)
+                ctx.fillStyle = '#f7d3ba';
+                ctx.beginPath();
+                ctx.arc(0, headY, headR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Yanak allığı
+                ctx.fillStyle = 'rgba(244, 114, 182, 0.4)';
+                ctx.beginPath();
+                ctx.arc(6, headY + 3.5, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Göz (Öpüşürken kapalı, yürürken açık)
+                ctx.strokeStyle = '#3b2416';
+                ctx.fillStyle = '#3b2416';
+                if (isKissing) {
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(6.5, headY - 1, 2.5, 0.1 * Math.PI, 0.9 * Math.PI);
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(6.5, headY - 1.5, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Balköpüğü Saç (Üst & Ön kahkül)
+                ctx.fillStyle = '#d49a4c';
+                ctx.beginPath();
+                ctx.arc(-1, headY - 2, headR + 1.5, Math.PI * 0.85, Math.PI * 2.08);
+                ctx.quadraticCurveTo(headR - 2, headY - 2, 2, headY - 4);
+                ctx.quadraticCurveTo(-5, headY - 1, -headR - 1, headY + 4);
+                ctx.closePath();
+                ctx.fill();
+
+                // Balköpüğü saç parıltısı (Altın yansıma)
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+                ctx.beginPath();
+                ctx.ellipse(-2, headY - headR + 5, 6.5, 2.4, -0.25, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Ön Kol (Siyah mont kolu)
+                const armSwing = isKissing ? -0.35 : -walkSin * 0.35;
+                ctx.save();
+                ctx.translate(2, shoulderY + 4);
+                ctx.rotate(armSwing);
+                ctx.strokeStyle = '#1f2937';
+                ctx.lineWidth = 6.5;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, torsoLen * 0.78);
+                ctx.stroke();
+                ctx.fillStyle = '#f7d3ba';
+                ctx.beginPath();
+                ctx.arc(0, torsoLen * 0.8, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                const mouthPos = {
+                    x: x + Math.sin(tilt) * (Math.abs(headY) - 3) + Math.cos(tilt) * headR,
+                    y: feetY - bounce + Math.cos(tilt) * (headY + 3) + Math.sin(tilt) * headR
+                };
+
+                ctx.restore();
+                return mouthPos;
+            }
+
+            // --- Erkek Karakter (Şapka, kısa dalgalı koyu kahve saç, siyah deri ceket, bootcut jean, siyah Chelsea bot) ---
+            function drawBoy(x, groundY, scale, walkSin, isKissing, isVaping, heightDiff) {
+                ctx.save();
+
+                let tilt = 0;
+                let vapeProgress = 0;
+                if (isKissing) {
+                    const p = Math.sin(Math.min(1, state.actionTimer / state.actionDuration) * Math.PI);
+                    tilt = -0.22 * p; // Kıza doğru eğil
+                    if (heightDiff > 10) {
+                        tilt = -Math.min(0.45, 0.22 + (heightDiff - 10) * 0.008) * p;
+                    }
+                } else if (isVaping) {
+                    // İlk 1.1 sn elini ağzına götürür, sonra duman üfler
+                    if (state.actionTimer < 1.1) {
+                        vapeProgress = Math.sin((state.actionTimer / 1.1) * Math.PI);
+                    }
+                }
+
+                const bounce = isKissing ? 0 : Math.abs(Math.sin(state.walkPhase)) * 3.8;
+                const feetY = groundY;
+
+                ctx.translate(x, feetY - bounce);
+                ctx.rotate(tilt);
+
+                const totalH = scale * 138;
+                const headR = 14.5;
+                const legLen = totalH * 0.45;
+                const torsoLen = totalH * 0.34;
+                const hipY = -legLen;
+                const shoulderY = hipY - torsoLen;
+                const headY = shoulderY - headR - 3;
+
+                // Gölge
+                ctx.save();
+                ctx.rotate(-tilt);
+                ctx.fillStyle = 'rgba(0,0,0,0.38)';
+                ctx.beginPath();
+                ctx.ellipse(0, bounce + 2, 20, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Bacaklar (Bootcut Jean + Siyah Chelsea Bot)
+                const legSwing = isKissing ? 0 : -walkSin * 0.38;
+                ctx.lineCap = 'round';
+
+                // Arka bacak
+                ctx.save();
+                ctx.translate(0, hipY);
+                ctx.rotate(-legSwing);
+                // Bootcut Jean (dize kadar düz, bilekte hafif genişleyen kesim)
+                ctx.fillStyle = '#172554';
+                ctx.beginPath();
+                ctx.moveTo(-4.5, 0);
+                ctx.lineTo(4.5, 0);
+                ctx.lineTo(4, legLen * 0.5);
+                ctx.lineTo(6.2, legLen - 4);
+                ctx.lineTo(-5.8, legLen - 4);
+                ctx.lineTo(-4, legLen * 0.5);
+                ctx.closePath();
+                ctx.fill();
+                // Siyah Chelsea Bot
+                ctx.fillStyle = '#09090b';
+                ctx.beginPath();
+                ctx.ellipse(-2.5, legLen - 0.5, 8.2, 3.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(-5, legLen - 7, 9, 6);
+                ctx.fillStyle = '#27272a'; // Chelsea bot yan elastik bant detayı
+                ctx.fillRect(-1.5, legLen - 6.5, 3, 3.5);
+                ctx.restore();
+
+                // Ön bacak
+                ctx.save();
+                ctx.translate(0, hipY);
+                ctx.rotate(legSwing);
+                // Bootcut Jean
+                ctx.fillStyle = '#1e3a8a';
+                ctx.beginPath();
+                ctx.moveTo(-4.5, 0);
+                ctx.lineTo(4.5, 0);
+                ctx.lineTo(4.2, legLen * 0.5);
+                ctx.lineTo(6.5, legLen - 4);
+                ctx.lineTo(-6, legLen - 4);
+                ctx.lineTo(-4.2, legLen * 0.5);
+                ctx.closePath();
+                ctx.fill();
+                // Jean yan dikiş vurgusu
+                ctx.strokeStyle = 'rgba(147, 197, 253, 0.16)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(2, 4);
+                ctx.lineTo(3.5, legLen - 5);
+                ctx.stroke();
+                // Siyah Chelsea Bot
+                ctx.fillStyle = '#09090b';
+                ctx.beginPath();
+                ctx.ellipse(-2.5, legLen - 0.5, 8.2, 3.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(-5, legLen - 7, 9, 6);
+                ctx.fillStyle = '#3f3f46'; // Chelsea bot yan elastik panel detayı
+                ctx.fillRect(-1.5, legLen - 6.5, 3, 3.5);
+                ctx.restore();
+
+                // Gövde (Şık Siyah Deri Ceket)
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath();
+                ctx.moveTo(-12.5, shoulderY);
+                ctx.lineTo(12.5, shoulderY);
+                ctx.lineTo(11, hipY + 7);
+                ctx.lineTo(-11, hipY + 7);
+                ctx.closePath();
+                ctx.fill();
+
+                // Deri ceket yaka detayı (Lapel)
+                ctx.fillStyle = '#27272a';
+                ctx.beginPath();
+                ctx.moveTo(-10, shoulderY);
+                ctx.lineTo(-2, shoulderY + 11);
+                ctx.lineTo(0, shoulderY + 4);
+                ctx.closePath();
+                ctx.fill();
+
+                // Deri ceket metal fermuar ve hafif parlaklık
+                ctx.strokeStyle = '#71717a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-1, shoulderY + 6);
+                ctx.lineTo(-1.5, hipY + 6);
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-9, shoulderY + 3);
+                ctx.lineTo(-8, hipY - 4);
+                ctx.stroke();
+
+                // Boyun
+                ctx.fillStyle = '#f2c8ac';
+                ctx.fillRect(-4, shoulderY - 5, 8, 7);
+
+                // Baş (Kızla birbirlerine bakmaları için sola dönük profil)
+                ctx.fillStyle = '#f2c8ac';
+                ctx.beginPath();
+                ctx.arc(0, headY, headR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Göz
+                ctx.strokeStyle = '#291a10';
+                ctx.fillStyle = '#291a10';
+                if (isKissing) {
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(-6.5, headY - 1, 2.5, 0.1 * Math.PI, 0.9 * Math.PI);
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(-6.5, headY - 1.5, 1.9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Şapka altından görünen kısa, siyah, dalgalı saç (#111827)
+                ctx.fillStyle = '#111827';
+                const peekWaves = [
+                    { dx: 11, dy: -2, r: 5.8 },
+                    { dx: 10.5, dy: 3.5, r: 4.8 },
+                    { dx: 7, dy: 5.5, r: 4.2 },
+                    { dx: -11.5, dy: -5.5, r: 4.8 },
+                    { dx: -6, dy: -8, r: 4.4 }
+                ];
+                peekWaves.forEach(w => {
+                    ctx.beginPath();
+                    ctx.arc(w.dx, headY + w.dy, w.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Şık Koyu Şapka (Cap / Dad Hat)
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(0.5, headY - 5.5, headR + 1.2, Math.PI * 1.0, Math.PI * 2.02);
+                ctx.closePath();
+                ctx.fill();
+
+                // Şapka dikiş vurgusu
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(0.5, headY - 5.5 - headR);
+                ctx.quadraticCurveTo(5, headY - 12, 8, headY - 5.5);
+                ctx.stroke();
+
+                // Şapka siperliği (Öne/sola doğru uzanan)
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.moveTo(-headR + 3, headY - 5.5);
+                ctx.lineTo(-headR - 11.5, headY - 2.8);
+                ctx.quadraticCurveTo(-headR - 10.5, headY - 0.8, -headR + 4, headY - 2.8);
+                ctx.closePath();
+                ctx.fill();
+
+                // Şapka tepesi düğme detayı
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.arc(0.5, headY - headR - 6.5, 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Ön Kol (Siyah deri ceket kolu - Vape animasyonunda ağza kalkar)
+                const armSwing = isKissing ? 0.35 : walkSin * 0.35;
+                ctx.save();
+                ctx.translate(-2, shoulderY + 5);
+                if (isVaping && vapeProgress > 0.05) {
+                    const targetAngle = 2.05 * vapeProgress;
+                    ctx.rotate(targetAngle);
+                    ctx.strokeStyle = '#27272a';
+                    ctx.lineWidth = 6.8;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(0, torsoLen * 0.65);
+                    ctx.stroke();
+
+                    // El + Vape cihazı
+                    ctx.fillStyle = '#f2c8ac';
+                    ctx.beginPath();
+                    ctx.arc(0, torsoLen * 0.68, 3.4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillRect(-2, torsoLen * 0.66, 4, 10);
+                    // Vape ucu ışığı
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(0, torsoLen * 0.77, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.rotate(armSwing);
+                    ctx.strokeStyle = '#27272a';
+                    ctx.lineWidth = 6.8;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(0, torsoLen * 0.78);
+                    ctx.stroke();
+                    ctx.fillStyle = '#f2c8ac';
+                    ctx.beginPath();
+                    ctx.arc(0, torsoLen * 0.8, 3.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                const mouthPos = {
+                    x: x - Math.cos(tilt) * headR + Math.sin(tilt) * Math.abs(headY),
+                    y: feetY - bounce + Math.cos(tilt) * (headY + 3)
+                };
+
+                ctx.restore();
+                return mouthPos;
+            }
+
+            // --- Ana Animasyon Döngüsü ---
+            let lastTime = performance.now();
+
+            function loop(now) {
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+                state.time += dt;
+
+                // Aktif aksiyon süresi kontrolü
+                const isKissing = state.action === 'kiss';
+                const isVaping = state.action === 'vape';
+
+                if (state.action !== 'walk') {
+                    state.actionTimer += dt;
+                    if (state.actionTimer >= state.actionDuration) {
+                        state.action = 'walk';
+                        state.actionTimer = 0;
+                        statusBadge.textContent = 'Yürünüyor...';
+                        statusBadge.className = 'text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800/90 text-amber-300 border border-amber-500/20';
+                    }
+                }
+
+                // Yürüyüş hareketi (Öpüşürken yavaşlar/durur)
+                const moveFactor = isKissing ? 0.08 : 1.0;
+                const walkSpeed = 72 * state.speed * moveFactor;
+                state.scrollX += walkSpeed * dt;
+                state.walkPhase += dt * 5.6 * state.speed * moveFactor;
+
+                // Yerleşim hesapları
+                const pathY = height * 0.78;
+                const riverTopY = height * 0.56;
+                const groundY = pathY + 26;
+
+                // Arka planı çiz
+                drawBackground(pathY, riverTopY);
+
+                // Karakter konumları
+                const centerX = width * 0.5;
+                const coupleGap = isKissing ? 26 : 42;
+                const girlX = centerX - coupleGap * 0.5;
+                const boyX = centerX + coupleGap * 0.5;
+
+                const girlScale = state.girlHeight / 175;
+                const boyScale = state.boyHeight / 175;
+                const heightDiff = state.boyHeight - state.girlHeight;
+                const walkSin = Math.sin(state.walkPhase);
+
+                // Karakterleri çiz
+                const girlMouth = drawGirl(girlX, groundY, girlScale, walkSin, isKissing, heightDiff);
+                const boyMouth = drawBoy(boyX, groundY, boyScale, walkSin, isKissing, isVaping, heightDiff);
+
+                // Öpüşme kalpleri üret
+                if (isKissing && state.actionTimer > 0.35 && state.actionTimer < state.actionDuration - 0.5) {
+                    if (Math.random() < 0.28) {
+                        const midX = (girlMouth.x + boyMouth.x) * 0.5;
+                        const midY = (girlMouth.y + boyMouth.y) * 0.5 - 8;
+                        spawnHeart(midX, midY);
+                    }
+                }
+
+                // Vape dumanı üret
+                if (isVaping && state.actionTimer >= 1.0 && state.actionTimer <= 2.35) {
+                    if (Math.random() < 0.55) {
+                        spawnSmoke(boyMouth.x + 2, boyMouth.y - 2);
+                    }
+                }
+
+                // Kalpleri güncelle ve çiz
+                for (let i = hearts.length - 1; i >= 0; i--) {
+                    const h = hearts[i];
+                    h.life += dt;
+                    h.x += h.vx * dt + Math.sin(h.life * 4) * 10 * dt;
+                    h.y += h.vy * dt;
+                    h.alpha = 1 - h.life / h.maxLife;
+                    drawHeart(h.x, h.y, h.size, h.color, h.alpha);
+                    if (h.life >= h.maxLife) {
+                        hearts.splice(i, 1);
+                    }
+                }
+
+                // Vape dumanlarını güncelle ve çiz
+                for (let i = smokeParticles.length - 1; i >= 0; i--) {
+                    const p = smokeParticles[i];
+                    p.life += dt;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt + Math.sin(p.life * 3) * 6 * dt;
+                    p.r += 9 * dt;
+                    p.alpha = (1 - p.life / p.maxLife) * 0.45;
+                    ctx.fillStyle = `rgba(226, 232, 240, ${Math.max(0, p.alpha)})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    if (p.life >= p.maxLife) {
+                        smokeParticles.splice(i, 1);
+                    }
+                }
+
+                requestAnimationFrame(loop);
+            }
+
+            // İlk arayüz güncellemesi ve animasyon başlatma
+            updateUI();
+            window.addEventListener('load', () => {
+                requestAnimationFrame(loop);
+            });
+            // Eğer sayfa zaten yüklendiyse hemen başlat
+            if (document.readyState === 'complete') {
+                requestAnimationFrame(loop);
+            }
+        })();
     </script>
 </body>
 </html>
